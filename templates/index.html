@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handwriting PDF Converter</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <span class="logo-icon">Ag</span>
+            <span class="logo-text">Handwriter PDF</span>
+        </div>
+        <div style="font-size: 13px; color: var(--text-secondary);">
+            A4 Print-Ready Handwriting Synthesizer
+        </div>
+    </header>
+
+    <div class="main-container">
+        <!-- Sidebar Control Panel -->
+        <div class="sidebar">
+            
+            <!-- Section 1: Handwriting Library -->
+            <div class="section-card">
+                <div class="section-title">
+                    <i data-lucide="pen-tool" style="width:16px;height:16px;"></i>
+                    Handwriting Profile
+                </div>
+                <p>Print the template sheet, write your characters in the boxes, scan/photograph it, and upload it to compile your handwriting profile.</p>
+                
+                <a href="/download-template" class="btn btn-secondary" style="margin-bottom: 15px;">
+                    <i data-lucide="download" style="width:14px;height:14px;"></i>
+                    Download Blank Template
+                </a>
+                
+                <form id="template-upload-form" enctype="multipart/form-data">
+                    <input type="file" id="template-file" name="file" accept=".pdf" style="display: none;">
+                    <label class="file-dropzone" for="template-file">
+                        <i data-lucide="upload-cloud" class="dropzone-icon"></i>
+                        <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Upload Filled Template</div>
+                        <div style="font-size:11px;color:var(--text-secondary);">PDF format supported</div>
+                        <div class="filename-label" id="template-filename"></div>
+                    </label>
+                    <button type="submit" class="btn" id="btn-extract-profile">
+                        <i data-lucide="cpu" style="width:14px;height:14px;"></i>
+                        Extract Handwriting Profile
+                    </button>
+                </form>
+                
+                <!-- Coverage stats -->
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-val" id="stats-pct">0%</div>
+                        <div class="stat-label">Coverage</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-val" id="stats-chars">0 / 458</div>
+                        <div class="stat-label">Variations</div>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="stats-progress"></div>
+                </div>
+            </div>
+            
+            <!-- Section 2: Assignment upload and settings -->
+            <div class="section-card">
+                <div class="section-title">
+                    <i data-lucide="file-text" style="width:16px;height:16px;"></i>
+                    Assignment Upload & Styles
+                </div>
+                <p>Upload any digital or scanned PDF. The layout engine will preserve headings, list items, and spacing.</p>
+                
+                <form id="convert-form" enctype="multipart/form-data">
+                    <input type="file" id="assignment-file" name="file" accept=".pdf" style="display: none;" required>
+                    <label class="file-dropzone" for="assignment-file">
+                        <i data-lucide="file-up" class="dropzone-icon"></i>
+                        <div style="font-size:13px;font-weight:500;margin-bottom:4px;">Select Assignment PDF</div>
+                        <div style="font-size:11px;color:var(--text-secondary);">Digital or scanned PDF</div>
+                        <div class="filename-label" id="assignment-filename"></div>
+                    </label>
+                    
+                    <div class="form-group">
+                        <label>Paper Style</label>
+                        <select name="paper_style" id="paper_style">
+                            <option value="ruled">Ruled Notebook Paper</option>
+                            <option value="blank">Blank Plain Paper</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Ink Color</label>
+                        <select name="ink_color" id="ink_color">
+                            <option value="blue-black">Blue-Black (Recommended)</option>
+                            <option value="blue">Royal Blue</option>
+                            <option value="black">Deep Black</option>
+                            <option value="red">Grading Red</option>
+                            <option value="original">Use Scanned Color</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Handwriting Size <span class="val-disp" id="val-font-size">13.0 pt</span></label>
+                        <input type="range" name="font_size" min="10" max="20" step="0.5" value="13.0" oninput="document.getElementById('val-font-size').innerText = this.value + ' pt'">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Max Rotation <span class="val-disp" id="val-rotation">2.0°</span></label>
+                        <input type="range" name="rotation" min="0" max="5" step="0.2" value="2.0" oninput="document.getElementById('val-rotation').innerText = this.value + '°'">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Max Slant <span class="val-disp" id="val-slant">0.03</span></label>
+                        <input type="range" name="slant" min="0" max="0.1" step="0.01" value="0.03" oninput="document.getElementById('val-slant').innerText = this.value">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Strike-through Probability <span class="val-disp" id="val-strikethrough">1.5%</span></label>
+                        <input type="range" name="strikethrough_rate" min="0" max="0.05" step="0.005" value="0.015" oninput="document.getElementById('val-strikethrough').innerText = (this.value * 100).toFixed(1) + '%'">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" style="margin-top: 10px;" id="btn-convert">
+                        <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+                        Convert to Handwriting
+                    </button>
+                </form>
+            </div>
+            
+        </div>
+
+        <!-- Right Preview Panel -->
+        <div class="content-panel">
+            <div class="preview-header">
+                <div class="preview-title">Document Preview</div>
+                <div id="download-container" style="display: none;">
+                    <a href="/download-result" class="btn btn-success" style="width: auto; padding: 8px 20px;">
+                        <i data-lucide="download-cloud" style="width:16px;height:16px;"></i>
+                        Download Handwritten PDF
+                    </a>
+                </div>
+            </div>
+            
+            <div class="preview-container" id="preview-panel">
+                <div class="empty-state" id="preview-empty">
+                    <i data-lucide="eye" class="empty-icon"></i>
+                    <h2>No preview available</h2>
+                    <p>Configure parameters and click "Convert to Handwriting" to generate the document.</p>
+                </div>
+                
+                <!-- Container for preview images -->
+                <div id="preview-images-list" style="display: flex; flex-direction: column; gap: 30px; width: 100%; align-items: center;"></div>
+                
+                <!-- Overlay Loader -->
+                <div class="loader-overlay" id="loading-overlay">
+                    <div class="spinner"></div>
+                    <div class="loader-text" id="loader-status">Processing text blocks...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast-notify">
+        <i data-lucide="check-circle" style="width:18px;height:18px;" id="toast-icon"></i>
+        <span id="toast-message">Operation successful!</span>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // DOM elements
+        const templateFile = document.getElementById('template-file');
+        const templateFilename = document.getElementById('template-filename');
+        const templateUploadForm = document.getElementById('template-upload-form');
+        
+        const assignmentFile = document.getElementById('assignment-file');
+        const assignmentFilename = document.getElementById('assignment-filename');
+        const convertForm = document.getElementById('convert-form');
+        
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const loaderStatus = document.getElementById('loader-status');
+        const downloadContainer = document.getElementById('download-container');
+        const previewEmpty = document.getElementById('preview-empty');
+        const previewImagesList = document.getElementById('preview-images-list');
+        
+        const toast = document.getElementById('toast-notify');
+        const toastMessage = document.getElementById('toast-message');
+        const toastIcon = document.getElementById('toast-icon');
+
+        // File dropzone visual feedback
+        templateFile.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                templateFilename.innerText = e.target.files[0].name;
+                templateFilename.style.display = 'block';
+            }
+        });
+
+        assignmentFile.addEventListener('change', (e) => {
+            if (e.target.files[0]) {
+                assignmentFilename.innerText = e.target.files[0].name;
+                assignmentFilename.style.display = 'block';
+            }
+        });
+
+        // Toast helper
+        function showToast(message, type = 'success') {
+            toastMessage.innerText = message;
+            toast.className = `toast toast-${type}`;
+            toast.style.display = 'flex';
+            
+            // Set icon
+            if (type === 'success') {
+                toastIcon.setAttribute('data-lucide', 'check-circle');
+            } else {
+                toastIcon.setAttribute('data-lucide', 'alert-triangle');
+            }
+            lucide.createIcons();
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 4000);
+        }
+
+        // Fetch current library stats
+        async function updateLibraryStats() {
+            try {
+                const res = await fetch('/library-stats');
+                const data = await res.json();
+                
+                const total = data.total_cells;
+                const found = data.total_extracted;
+                const pct = total > 0 ? Math.round((found / total) * 100) : 0;
+                
+                document.getElementById('stats-pct').innerText = `${pct}%`;
+                document.getElementById('stats-chars').innerText = `${found} / ${total}`;
+                document.getElementById('stats-progress').style.width = `${pct}%`;
+            } catch (err) {
+                console.error("Error fetching library stats:", err);
+            }
+        }
+
+        // Initially load stats
+        updateLibraryStats();
+
+        // Submit handwriting profile template for extraction
+        templateUploadForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!templateFile.files[0]) {
+                showToast("Please select a template PDF first.", "danger");
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', templateFile.files[0]);
+            
+            loadingOverlay.style.display = 'flex';
+            loaderStatus.innerText = "Aligning templates and extracting letters...";
+            
+            try {
+                const res = await fetch('/upload-template', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(`Success! Extracted ${data.extracted_count} characters.`, 'success');
+                    updateLibraryStats();
+                } else {
+                    showToast(data.error || "Extraction failed.", 'danger');
+                }
+            } catch (err) {
+                showToast("Server error during extraction.", 'danger');
+                console.error(err);
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+
+        // Submit assignment for conversion
+        convertForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!assignmentFile.files[0]) {
+                showToast("Please upload an assignment PDF first.", "danger");
+                return;
+            }
+            
+            const formData = new FormData(convertForm);
+            
+            loadingOverlay.style.display = 'flex';
+            loaderStatus.innerText = "Preserving layout and writing in your handwriting...";
+            
+            try {
+                const res = await fetch('/convert', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    showToast("Conversion successful!", 'success');
+                    
+                    // Display previews
+                    previewEmpty.style.display = 'none';
+                    previewImagesList.innerHTML = '';
+                    
+                    data.pages.forEach((pagePath) => {
+                        const pageCard = document.createElement('div');
+                        pageCard.className = 'preview-page';
+                        
+                        // Add cache-busting timestamp query param
+                        const img = document.createElement('img');
+                        img.src = `${pagePath}?v=${new Date().getTime()}`;
+                        img.alt = "Handwritten Page Preview";
+                        
+                        pageCard.appendChild(img);
+                        previewImagesList.appendChild(pageCard);
+                    });
+                    
+                    // Show download button
+                    downloadContainer.style.display = 'block';
+                } else {
+                    showToast(data.error || "Conversion failed.", 'danger');
+                }
+            } catch (err) {
+                showToast("Server error during conversion.", 'danger');
+                console.error(err);
+            } finally {
+                loadingOverlay.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

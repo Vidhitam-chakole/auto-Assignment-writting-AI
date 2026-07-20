@@ -1,0 +1,8 @@
+flask>=3.0
+pymupdf>=1.24
+pdfplumber>=0.11
+reportlab>=4.0
+opencv-python>=4.9
+Pillow>=10.0
+pytesseract>=0.3
+numpy>=1.26
